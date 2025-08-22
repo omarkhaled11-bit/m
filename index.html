@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كارتك الاجتماعي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+body {
+  background: linear-gradient(135deg, #0b0c2a, #1a1c4d);
+  font-family: 'Cairo', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  color: white;
+}
+
+.links-container {
+  background: rgba(26,28,77,0.95);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.2);
+  align-items: center;
+  position: relative;
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+.profile h2 {
+  margin: 10px 0 0 0;
+  font-size: 24px;
+  text-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+.link-button {
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+  width: 80%;
+  background: #4f5bd5;
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.link-button::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+  animation: glow 3s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.link-button:hover::after {
+  opacity: 1;
+}
+
+@keyframes glow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.link-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 20px rgba(255,255,255,0.5);
+}
+
+.edit-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: #ff9800;
+  color: white;
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+</style>
+</head>
+<body>
+<div class="links-container" id="linksBox">
+  <div class="profile" id="profileBox">
+    <img id="profileImg" src="https://via.placeholder.com/100" alt="صورة شخصية">
+    <h2 id="profileName">اسمك</h2>
+  </div>
+</div>
+
+<script>
+const linksBox = document.getElementById('linksBox');
+const profileName = document.getElementById('profileName');
+const profileImg = document.getElementById('profileImg');
+
+const params = new URLSearchParams(window.location.search);
+const cardKey = params.get('card') || 'default';
+const links = JSON.parse(localStorage.getItem('socialLinks_' + cardKey)) || {};
+
+// عرض البيانات إذا موجودة
+if(Object.keys(links).length){
+  profileName.textContent = links.name || 'اسمك';
+  profileImg.src = links.photo || 'https://via.placeholder.com/100';
+  for(const key in links){
+    if(['name','photo'].includes(key)) continue;
+    if(links[key]){
+      const btn = document.createElement('button');
+      btn.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+      btn.className = 'link-button';
+      btn.onclick = () => { window.open(links[key], '_blank'); };
+      linksBox.appendChild(btn);
+    }
+  }
+}
+
+// زر تعديل يظهر فقط إذا الرابط فيه edit=true
+if(params.get('edit') === 'true'){
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'تعديل الكارت';
+  editBtn.className = 'edit-btn';
+  editBtn.onclick = () => { window.location.href = 'index.html?card=' + cardKey; };
+  linksBox.appendChild(editBtn);
+}
+</script>
+</body>
+</html>
